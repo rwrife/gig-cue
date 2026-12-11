@@ -8,6 +8,7 @@ asc_private/
 
 # Xcode, SwiftPM, Python, and generated state
 .DS_Store
+.worktrees/
 .build/
 .swiftpm/
 __pycache__/

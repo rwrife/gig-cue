@@ -1,6 +1,6 @@
 # Gig Cue Implementation Plan
 
-Implementation and verification plan for `com.infinityball.gigcue`. **Status: native launch skeleton with package tests and exact-head CI landed; domain persistence, performance view, show builder, and release remain in progress.**
+Implementation and verification plan for `com.infinityball.gigcue`. **Status: all app implementation milestones are complete and merged; release automation is implemented, while actual App Store Connect distribution remains an external, intentionally skipped gate.**
 
 ## Scope and architecture
 
@@ -20,21 +20,19 @@ Implementation and verification plan for `com.infinityball.gigcue`. **Status: na
 4. **Show Builder & Reordering** — List editing, drag-and-drop reordering, quick cue adjustments, break insertion, and set duplication.
 5. **Stage Legibility, Accessibility & Layout Seam** — Dynamic Type support, VoiceOver labels, high-contrast dark palette, and the `GigWorkspaceLayout` abstraction separating stage controls from the set list.
 6. **Local Backup, Restore Preview & Text Export** — User-facing JSON export/import with pre-flight validation, plus formatted plain-text setlist sharing for bandmates.
-7. **Store Assets, Release Action & TestFlight Gate** — Port proven `rwrife/cook-console` `.github/workflows/release.yml`, generate real `AppStore/icon.png` using `hermes-image-gen`, wire into Xcode asset catalog, and verify App Store Connect distribution prerequisites.
+7. **Store Assets, Release Action & TestFlight Gate** — Store artwork and Xcode asset catalog wiring, plus the proven release workflow, are implemented. A processed TestFlight build and GitHub release still require App Store Connect account setup and a signed upload.
 
 ## Testing strategy and dependency order
 
-Implement #1, then #2; #3 and #4 build on persistence; #5 follows usable screens; #6 proves portability; #7 releases only after all earlier acceptance gates pass. Pure-Swift tests cover invalid inputs, stable identities, reorder/resume, break transitions, atomic write failures, migrations and malformed/unknown-version restore with original data preserved. Apple CI must build the exact PR head, check actual pinned Xcode/SDK and built UIDeviceFamily [1], then exercise create/edit/reorder/performance/restore journeys at standard and accessibility text sizes. A zero-network contract gate checks source and dependencies. Record actual run URLs and failures, never equate Linux syntax checks with native execution.
+Implementation milestones #1–#7 are merged in PRs #8–#14. Pure-Swift tests cover invalid inputs, stable identities, reorder/resume, break transitions, atomic write failures, migrations and malformed/unknown-version restore with original data preserved. The pinned Apple CI lane builds the exact PR head, checks the pinned Xcode/SDK and built UIDeviceFamily [1], and exercises the app in the simulator. A zero-network contract gate checks source and dependencies. Record actual run URLs and failures, never equate Linux syntax checks with native execution.
 
 ## Packaging and Release
 
-Port the proven cook-console Action without inventing signing: v* tag or manual dispatch, macos-26, mode-600 API key, signed IPA archive/export, TestFlight upload, bounded processing poll and GitHub release. Store processing and native icon compilation require real Apple-runner evidence.
+The release workflow is implemented from the proven cook-console Action: v* tag or manual dispatch, macos-26, mode-600 API key, signed IPA archive/export, TestFlight upload, bounded processing poll and GitHub release. The user explicitly excluded app deployments from this closeout, so no signing or upload was attempted. Store processing remains unverified.
 
-Packaging will use the four configured App Store Connect repository secrets:
+Packaging uses these App Store Connect repository secrets:
 `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, and `ASC_TEAM_ID`.
-The release workflow will enforce Xcode 26.0.1, the bundle identifier `com.infinityball.gigcue`, and `TARGETED_DEVICE_FAMILY = 1`.
-`AppStore/description.txt` will be reviewed against actual features before release.
-The final app icon will be generated at `AppStore/icon.png` and linked into Xcode assets without placeholders.
+The release workflow enforces Xcode 26.0.1, the bundle identifier `com.infinityball.gigcue`, and `TARGETED_DEVICE_FAMILY = 1`. The app icon is present at `AppStore/icon.png` and linked into Xcode assets. The last recorded account check (2026-11-05) found no App Store Connect app record for the bundle ID and an unaccepted Program License Agreement; actual release requires those account prerequisites and a successful signed upload.
 
 ## Risks and Non-Goals
 
